@@ -4,16 +4,14 @@
  * This bookmarklet runs entirely in your browser and makes requests only to Instagram's own APIs.
  * No data is sent to external servers. You can verify this by checking the Network tab in DevTools.
  *
- * @version 1.2.1
+ * @version 1.2.2
  * @license MIT
  * @author thanhk
  */
 javascript:(async function () {
   // === CONFIGURATION ===
-  // Instagram GraphQL query hashes - these are used by Instagram's own website
-  const QUERY_HASH_FOLLOWERS = "c76146de99bb02f6415203be841dd25a";
-  const QUERY_HASH_FOLLOWING = "d04b0a864b4b54837c0d870b0e77e076";
-  const PAGE_SIZE = 50; // Number of users to fetch per request (Instagram's standard)
+  const IG_APP_ID = "936619743392459"; // Public app ID that Instagram's own website sends
+  const PAGE_SIZE = 50; // Number of users to request per page (Instagram may return fewer)
   const LS_KEY = "ig_followcheck_last_username"; // LocalStorage key for caching username
 
   // === UTILITY FUNCTIONS ===
@@ -62,12 +60,18 @@ javascript:(async function () {
   // SECURITY NOTE: Uses "credentials: include" to send your Instagram cookies
   // This only makes requests to instagram.com - verify in DevTools Network tab
   async function fetchJson(url) {
-    const res = await fetch(url, { credentials: "include" });
+    const res = await fetch(url, {
+      credentials: "include",
+      headers: { "X-IG-App-ID": IG_APP_ID, "X-Requested-With": "XMLHttpRequest" },
+    });
+    const text = await res.text();
     if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      throw new Error("HTTP " + res.status + "\n" + text.slice(0, 200));
+      throw new Error("HTTP " + res.status + " from " + url + "\n" + text.slice(0, 200));
     }
-    return res.json();
+    try { return JSON.parse(text); }
+    catch {
+      throw new Error("Instagram returned a web page instead of data from " + url);
+    }
   }
 
   // Convert Instagram username to user ID by reading it from the profile page HTML
@@ -86,57 +90,42 @@ javascript:(async function () {
     return m[1];
   }
 
-  // Fetch all followers or following using Instagram's paginated GraphQL API
-  // RATE LIMITING: Adds 150ms delay between requests to avoid overwhelming Instagram
-  // API endpoint: https://www.instagram.com/graphql/query/
-  async function fetchAllEdges(opts) {
-    let after = null; // Pagination cursor
-    let hasNext = true;
+  // Fetch all followers or following using Instagram's paginated friendships API
+  // RATE LIMITING: Adds a 400ms delay between requests to avoid overwhelming Instagram
+  // API endpoint: https://www.instagram.com/api/v1/friendships/<userId>/<followers|following>/
+  async function fetchAllUsers(opts) {
+    let cursor = ""; // Pagination cursor
     const results = [];
 
-    while (hasNext) {
-      // Build query parameters for Instagram's GraphQL API
-      const variables = {
-        id: opts.userId,
-        include_reel: true,
-        fetch_mutual: true,
-        first: PAGE_SIZE, // Fetch 50 users at a time
-        after: after, // Pagination cursor
-      };
-
+    while (true) {
       const url =
-        "https://www.instagram.com/graphql/query/?query_hash=" +
-        opts.queryHash +
-        "&variables=" +
-        encodeURIComponent(JSON.stringify(variables));
+        "https://www.instagram.com/api/v1/friendships/" + opts.userId + "/" + opts.kind +
+        "/?count=" + PAGE_SIZE +
+        (cursor ? "&max_id=" + encodeURIComponent(cursor) : "");
 
       const json = await fetchJson(url);
-
-      // Navigate to the data structure (varies for followers vs following)
-      let edge = json && json.data && json.data.user;
-      for (let i = 0; i < opts.edgePath.length; i++) edge = edge && edge[opts.edgePath[i]];
-
-      if (!edge || !edge.edges || !edge.page_info) {
+      if (!json || !Array.isArray(json.users)) {
         throw new Error("Unexpected API response (possibly rate limited).");
       }
 
       // Extract username and full name from each user
-      for (let i = 0; i < edge.edges.length; i++) {
-        const node = edge.edges[i].node;
-        results.push({ username: node.username, full_name: node.full_name });
+      for (let i = 0; i < json.users.length; i++) {
+        const user = json.users[i];
+        results.push({ username: user.username, full_name: user.full_name });
       }
 
-      // Check if there are more pages to fetch
-      hasNext = !!edge.page_info.has_next_page;
-      after = edge.page_info.end_cursor || null;
+      // Instagram omits next_max_id on the last page
+      const next = json.next_max_id ? String(json.next_max_id) : "";
+      if (next && next === cursor) {
+        throw new Error("Instagram repeated a page, so the list would be incomplete. Try again later.");
+      }
+      cursor = next;
 
-      if (opts.onProgress) opts.onProgress(results.length, hasNext);
+      if (opts.onProgress) opts.onProgress(results.length, !!cursor);
+      if (!cursor) return results;
 
-      // Wait 150ms before next request to avoid rate limiting
-      await sleep(150);
+      await sleep(400);
     }
-
-    return results;
   }
 
   // Remove duplicate users from list (by username)
@@ -281,10 +270,9 @@ javascript:(async function () {
 
       // Step 3: Fetch all followers (paginated)
       ui.status.textContent = "Fetching followers…";
-      const followersRaw = await fetchAllEdges({
+      const followersRaw = await fetchAllUsers({
         userId: userId,
-        queryHash: QUERY_HASH_FOLLOWERS,
-        edgePath: ["edge_followed_by"],
+        kind: "followers",
         onProgress: (count, hasNext) => {
           ui.status.textContent = "Followers: " + count + (hasNext ? " (loading…)" : "");
         },
@@ -292,10 +280,9 @@ javascript:(async function () {
 
       // Step 4: Fetch all following (paginated)
       ui.status.textContent = "Fetching following…";
-      const followingsRaw = await fetchAllEdges({
+      const followingsRaw = await fetchAllUsers({
         userId: userId,
-        queryHash: QUERY_HASH_FOLLOWING,
-        edgePath: ["edge_follow"],
+        kind: "following",
         onProgress: (count, hasNext) => {
           ui.status.textContent = "Following: " + count + (hasNext ? " (loading…)" : "");
         },
