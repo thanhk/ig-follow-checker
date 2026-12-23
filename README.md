@@ -1,109 +1,38 @@
 # IG Follow Checker
 
-A browser bookmarklet to analyze your Instagram followers and following lists. Find out who doesn't follow you back, who you don't follow back, and more.
+A bookmarklet that shows who doesn't follow you back on Instagram, and who you don't follow back.
 
-## Features
+## Install
 
-- **Privacy-first**: Runs entirely in your browser - no data sent to external servers
-- **Modal UI**: Clean interface that overlays on Instagram
-- **Multiple views**: Tabs for different comparisons (don't follow back, mutual, etc.)
-- **Export options**: Copy as JSON, @usernames list, or download as CSV
-- **Rate-limited**: Built-in delays to avoid Instagram rate limits
+Go to [thanhk.com/projects](https://thanhk.com/projects) and drag the **IG_FOLLOW_CHECKER** button to your bookmarks bar.
 
-## Security & Privacy
+Bookmarklets don't update themselves. To get a new version, delete the old bookmark and drag the button again.
 
-This bookmarklet is designed with transparency in mind:
-
-- **Runs locally**: All code executes in your browser on the Instagram page
-- **Direct API calls**: Only communicates with Instagram's own GraphQL endpoints
-- **No external servers**: Your follower data never leaves your browser
-- **No tracking**: No analytics, logging, or data collection
-- **Open source**: Full source code is readable and auditable
-
-### How to Verify
-
-1. Open your browser's DevTools (F12) → Network tab
-2. Run the bookmarklet
-3. Verify all requests go to `www.instagram.com` only
-
-## Installation
-
-### Option 1: Drag and Drop (Easiest)
-
-Visit [my portfolio](https://stevenkhuu.com/projects) and drag the bookmarklet button to your bookmarks bar.
-
-### Option 2: Manual Installation
-
-1. Copy the minified code from `dist/bookmarklet.min.js` (or minify `src/bookmarklet.js`)
-2. Create a new bookmark in your browser
-3. Paste the code as the URL (must start with `javascript:`)
+**Without installing:** paste the contents of [`src/bookmarklet.js`](src/bookmarklet.js) into the DevTools console on instagram.com.
 
 ## Usage
 
-1. Log into Instagram in your browser
-2. Navigate to any Instagram page
-3. Click the bookmarklet in your bookmarks bar
-4. Wait for the data to load (may take a moment for large accounts)
-5. Browse the tabs to see different comparisons
-6. Export data using the action buttons
+1. Log in to [instagram.com](https://www.instagram.com) and open the profile you want to check.
+2. Click the bookmarklet and wait for the lists to load.
+3. Switch between tabs: **Don't follow me back**, **I don't follow back**, **Followers** and **Following**.
+4. Export a list as JSON, @usernames or CSV.
 
-## Tabs Explained
+Outside a profile page, it uses the last username you checked, or asks for one. Use **Change user** to switch.
 
-| Tab | Description |
-|-----|-------------|
-| Don't follow me back | People you follow who don't follow you |
-| I don't follow back | People who follow you that you don't follow |
-| Followers | Your complete followers list |
-| Following | Your complete following list |
+## Privacy
 
-## Export Options
-
-- **Copy JSON**: Full data with usernames and display names
-- **Copy @usernames**: Simple list of @handles
-- **Download CSV**: Spreadsheet-compatible format
+Everything runs in your browser using your existing Instagram session. Requests only go to `www.instagram.com`, which you can confirm in the DevTools Network tab. The last username you checked is saved in your browser's local storage.
 
 ## Troubleshooting
 
-### "Failed to get user ID"
-- Ensure you're logged into Instagram
-- Check the username is spelled correctly
+| Problem | Try |
+|---------|-----|
+| `Could not find userId` | Check the spelling and that you're logged in |
+| `HTTP 404` | Reinstall to get the latest version |
+| `Unexpected API response` or `HTTP 429` | You may be rate limited. Wait a few minutes and try again |
 
-### "Unexpected API response"
-- Instagram may have rate-limited you
-- Wait a few minutes and try again
-
-### Bookmarklet doesn't work
-- Make sure you dragged it to the bookmarks bar (not just clicked)
-- Ensure you're on an Instagram page
-
-### Incomplete results
-- Very large accounts (10k+ followers) may hit rate limits
-- The script includes delays to minimize this
-
-## Limitations
-
-- Uses Instagram's internal APIs which may change without notice
-- Cannot access private accounts you don't follow
-- Rate limits may apply for very large accounts
-
-## Development
-
-```bash
-# Clone the repo
-git clone https://github.com/thanhk/ig-follow-checker.git
-
-# The source is in src/bookmarklet.js
-# No build step required - it's vanilla JavaScript
-```
-
-## Versioning
-
-This project uses [Semantic Versioning](https://semver.org/). See [CHANGELOG.md](CHANGELOG.md) for release notes.
+You can only check private accounts that you follow, and very large accounts may hit rate limits. This tool relies on Instagram's internal APIs, which can change without notice. If it stops working, please [open an issue](https://github.com/thanhk/ig-follow-checker/issues).
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) for details.
-
-## Author
-
-Created by [Steven Khuu](https://stevenkhuu.com)
+[MIT](LICENSE). Made by [Steven Khuu](https://thanhk.com). See the [changelog](CHANGELOG.md) for release notes.
