@@ -4,7 +4,7 @@
  * This bookmarklet runs entirely in your browser and makes requests only to Instagram's own APIs.
  * No data is sent to external servers. You can verify this by checking the Network tab in DevTools.
  *
- * @version 1.2.0
+ * @version 1.2.1
  * @license MIT
  * @author thanhk
  */
@@ -70,18 +70,20 @@ javascript:(async function () {
     return res.json();
   }
 
-  // Convert Instagram username to user ID using Instagram's search API
-  // API endpoint: https://www.instagram.com/web/search/topsearch/
+  // Convert Instagram username to user ID by reading it from the profile page HTML
+  // (Instagram removed the /web/search/topsearch/ API this used to rely on)
+  // Page requested: https://www.instagram.com/<username>/
   async function getUserId(username) {
-    const url =
-      "https://www.instagram.com/web/search/topsearch/?query=" +
-      encodeURIComponent(username);
-    const json = await fetchJson(url);
-    const first = json && json.users && json.users[0] && json.users[0].user;
-    if (!first || !first.pk) {
-      throw new Error('Could not find userId for "' + username + '".');
+    const url = "https://www.instagram.com/" + encodeURIComponent(username) + "/";
+    const res = await fetch(url, { credentials: "include", headers: { Accept: "text/html" } });
+    if (!res.ok) throw new Error("HTTP " + res.status + " loading profile page for @" + username);
+    const html = await res.text();
+    // Both patterns identify the profile being viewed, not the logged-in user
+    const m = html.match(/profilePage_(\d+)/) || html.match(/"profile_id":"(\d+)"/);
+    if (!m) {
+      throw new Error('Could not find userId for "' + username + '". Check the username and that you are logged in.');
     }
-    return first.pk;
+    return m[1];
   }
 
   // Fetch all followers or following using Instagram's paginated GraphQL API
