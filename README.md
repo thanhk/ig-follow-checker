@@ -4,7 +4,7 @@ A bookmarklet that shows who doesn't follow you back on Instagram, and who you d
 
 ## Install
 
-Go to [thanhk.com/projects](https://thanhk.com/projects) and drag the **IG_FOLLOW_CHECKER** button to your bookmarks bar.
+Go to [thanhk.com/projects](https://thanhk.com/projects) and drag the **IG Follow Checker** button to your bookmarks bar.
 
 Bookmarklets don't update themselves. To get a new version, delete the old bookmark and drag the button again.
 
@@ -12,16 +12,17 @@ Bookmarklets don't update themselves. To get a new version, delete the old bookm
 
 ## Usage
 
-1. Log in to [instagram.com](https://www.instagram.com) and open the profile you want to check.
+1. Log in to [instagram.com](https://www.instagram.com) and open the profile you want to check. Anywhere else on Instagram, it checks your own account.
 2. Click the bookmarklet and wait for the lists to load.
-3. Switch between tabs: **Don't follow me back**, **I don't follow back**, **Followers** and **Following**.
-4. Export a list as JSON, @usernames or CSV.
+3. Switch between tabs: **Don't follow me back**, **I don't follow back**, **Unfollowed**, **Followers** and **Following**.
+4. Search, or hide people you don't expect to follow you back.
+5. Export a list as JSON, @usernames or CSV.
 
-Outside a profile page, it uses the last username you checked, or asks for one. Use **Change user** to switch.
+**Unfollowed** compares against your earlier checks in the same browser, so it's empty the first time. Accounts that were deactivated or deleted show up there too.
 
 ## Privacy
 
-Everything runs in your browser using your existing Instagram session. Requests only go to `www.instagram.com`, which you can confirm in the DevTools Network tab. The last username you checked is saved in your browser's local storage.
+Everything runs in your browser using your existing Instagram session. Requests only go to `www.instagram.com`, which you can confirm in the DevTools Network tab. Your follower list from the last check, the people you hide and your settings are saved in your browser's local storage, and never leave your device.
 
 ## Troubleshooting
 

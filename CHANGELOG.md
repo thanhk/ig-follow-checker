@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-23
+
+### Added
+- Clickable names with profile photos
+- "Unfollowed" tab showing who has left since your earlier checks in this browser
+- Search, a Hide button for each person, and an option to hide verified accounts
+- Progress totals, and a warning when Instagram returns an incomplete list
+- Automatic wait and retry when rate limited
+- Version number and "Check for updates" link
+
+### Changed
+- Faster: both lists load at the same time, in larger pages where Instagram allows it
+- Checks your own account by default when you're not on a profile page
+- Offers to open Instagram when clicked on another site
+
+### Fixed
+- Closing the popup now stops loading
+- Clicking the bookmark twice no longer opens two popups
+
 ## [1.2.2] - 2026-12-23
 
 ### Fixed
